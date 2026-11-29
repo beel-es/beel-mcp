@@ -52,6 +52,7 @@ export const CHATGPT_EXCLUDED_OPERATION_IDS = new Set([
   'deleteCompanyById',
   'createCompanyCustomersBulk',
   'createCompanyInvoiceBatch',
+  'createCompanyInvoicesBulk',
   // Creating or editing a customer already checks its NIF against the AEAT
   // census; a tool whose only input is the NIF adds nothing here.
   'validateNif',

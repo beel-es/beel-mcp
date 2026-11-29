@@ -1,7 +1,7 @@
 {
   "apiVersion": "1.9.0",
   "openapi": "3.0.3",
-  "operationCount": 284,
-  "schemaCount": 467,
-  "sha256": "a563bba43f0ee9af5517383d421f852f1c5a1af640e8e0b18f0e2791d1f0571e"
+  "operationCount": 294,
+  "schemaCount": 519,
+  "sha256": "a1bb53c0540126c135c3b7cd2b86cc565ac8fb95c0240a54e62298f32603cd9a"
 }
