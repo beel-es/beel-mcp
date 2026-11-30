@@ -27424,10 +27424,10 @@ paths:
               $ref: '#/components/schemas/ConnectionQueryRequest'
             example:
               sql: |
-                SELECT rider_id, SUM(amount) AS amount, MAX(paid_at) AS paid_at
-                FROM `market-analytics.billing.trips`
+                SELECT customer_id, SUM(amount) AS amount, MAX(paid_at) AS paid_at
+                FROM `acme-analytics.sales.orders`
                 WHERE paid_at >= TIMESTAMP(@from) AND paid_at < TIMESTAMP(@to)
-                GROUP BY rider_id
+                GROUP BY customer_id
               parameters:
                 from: '2026-10-01T00:00:00Z'
                 to: '2026-11-01T00:00:00Z'
@@ -27449,10 +27449,10 @@ paths:
                 success: true
                 data:
                   rows:
-                    - rider_id: R-1042
+                    - customer_id: C-1042
                       amount: 1532.4
                       paid_at: '2026-10-31T21:14:05Z'
-                    - rider_id: R-1043
+                    - customer_id: C-1043
                       amount: 87
                       paid_at: '2026-10-30T08:02:11Z'
         '400':
@@ -51603,12 +51603,12 @@ components:
         project_id:
           type: string
           description: Google Cloud project the queries run in, and are billed to.
-          example: market-analytics
+          example: acme-analytics
         client_email:
           allOf:
             - $ref: '#/components/schemas/Email'
           description: Service account BeeL. authenticates as.
-          example: beel-reader@market-analytics.iam.gserviceaccount.com
+          example: beel-reader@acme-analytics.iam.gserviceaccount.com
     CompanyConnection:
       type: object
       description: |
@@ -51671,10 +51671,10 @@ components:
       properties:
         project_id:
           type: string
-          example: market-analytics
+          example: acme-analytics
         client_email:
           type: string
-          example: beel-reader@market-analytics.iam.gserviceaccount.com
+          example: beel-reader@acme-analytics.iam.gserviceaccount.com
         private_key:
           type: string
           format: password
@@ -51737,10 +51737,10 @@ components:
             Read-only statement in the dialect of the provider (GoogleSQL for `bigquery`). Each
             `@name` in it must have its value in `parameters`.
           example: |
-            SELECT rider_id, SUM(amount) AS amount, MAX(paid_at) AS paid_at
-            FROM `market-analytics.billing.trips`
+            SELECT customer_id, SUM(amount) AS amount, MAX(paid_at) AS paid_at
+            FROM `acme-analytics.sales.orders`
             WHERE paid_at >= @from AND paid_at < @to
-            GROUP BY rider_id
+            GROUP BY customer_id
         parameters:
           type: object
           maxProperties: 100
@@ -51771,7 +51771,7 @@ components:
       additionalProperties:
         $ref: '#/components/schemas/ConnectionQueryValue'
       example:
-        rider_id: R-1042
+        customer_id: C-1042
         amount: 1532.4
         paid_at: '2026-10-31T21:14:05Z'
     ConnectionQueryResult:
@@ -57893,7 +57893,7 @@ components:
         recipient:
           legal_name: Comercial Martínez SL
           nif: B87654321
-          email: contacto@comercialmartinez.es
+          email: contacto@example.com
           phone: '+34912345678'
           address:
             street: Avenida de la Constitución
@@ -59070,7 +59070,7 @@ components:
             recipient:
               legal_name: Comercial Martínez SL
               nif: B87654321
-              email: compras@comercialmartinez.es
+              email: compras@example.com
               address:
                 street: Avenida de la Constitución
                 number: '45'
