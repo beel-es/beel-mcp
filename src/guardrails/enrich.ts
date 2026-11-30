@@ -24,6 +24,15 @@ export const BY_OPERATION_ID: Record<string, string[]> = {
     'verifactu-gates',
     'series-and-numbering',
   ],
+  // Drafts only: nothing is issued, so the issuing gates do not apply yet.
+  createCompanyInvoicesBulk: [
+    'simplified',
+    'contents',
+    'taxes',
+    'invoice-lines',
+    'nif-validation',
+    'invoice-state-machine',
+  ],
   patchCompanyInvoice: ['lifecycle', 'invoice-state-machine'],
   deleteCompanyInvoice: ['lifecycle', 'invoice-state-machine'],
   voidCompanyInvoice: ['void', 'lifecycle', 'invoice-state-machine'],

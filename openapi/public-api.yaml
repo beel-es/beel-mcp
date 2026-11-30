@@ -27181,7 +27181,7 @@ paths:
                 success: false
                 error:
                   code: CONNECTION_DUPLICATE
-                  message: The company already has a connection with this provider.
+                  message: There is already an active connection with this provider.
                   details:
                     connection_id: 8c3e1f7a-2b4d-4e6f-9a1c-5d7b3e9f2a41
                     provider: beel_email
@@ -54038,6 +54038,16 @@ components:
         bounced_at:
           type: string
           format: date-time
+    WebhookAutomationApprovalStatus:
+      type: string
+      x-extensible-enum:
+        - pending
+        - approved
+        - rejected
+        - expired
+        - stale
+      description: '`pending` in `requested` and `expiring`. In `resolved`: `approved`, `rejected`, `expired` (no decision before `expires_at`, which counts as a rejection) or `stale` (a draft changed after the request). More values may be added.'
+      example: pending
     WebhookAutomationApprovalTotals:
       type: object
       description: What the draft invoices of the approval add up to in one currency.
@@ -54054,27 +54064,37 @@ components:
         currency:
           type: string
           description: ISO 4217 currency of the amounts.
+          example: EUR
         invoices:
           type: integer
           description: How many invoices add up.
+          example: 12
         base:
           type: number
           description: Sum of the taxable bases.
+          example: 4200
         tax:
           type: number
           description: Sum of the VAT or IGIC amounts, without the equivalence surcharge.
+          example: 882
         surcharge:
           type: number
           description: Sum of the equivalence surcharge.
+          example: 0
         withholding:
           type: number
           description: Sum of the withholdings.
+          example: 0
         total_to_pay:
           type: number
-          description: Sum of the totals to pay.
+          description: Sum of the totals to pay, as BeeL. computed them.
+          example: 5082
     WebhookEventDataAutomationApproval:
       type: object
-      description: Data payload for `automation.approval.requested`, `automation.approval.expiring` and `automation.approval.resolved` events. It never carries a NIF or customer data.
+      description: |
+        Payload for `automation.approval.*` events: a summary of the approval, with the same shape
+        in the three events. It never carries a NIF or customer data. Read the full approval with
+        `GET /v1/accounts/{account_id}/automations/approvals/{id}` in the Public API.
       additionalProperties: false
       required:
         - approval_id
@@ -54093,9 +54113,10 @@ components:
           type: string
           format: uuid
           description: The approval.
+          example: 0b8d7a52-3c1e-4f6a-9d2b-7e5c1a3f9b64
         run_id:
           type: string
-          description: The automation run that waits for the decision.
+          description: The automation run that waits for the decision. A run has one approval.
         workflow_id:
           type: string
           description: The automation the run belongs to.
@@ -54106,14 +54127,15 @@ components:
           type: string
           description: The «Wait for approval» step of the automation that raised this approval.
         status:
-          type: string
-          description: '`pending` in `requested` and `expiring`. In `resolved`: `approved`, `rejected`, `expired` or `stale` (a draft changed after the request).'
+          $ref: '#/components/schemas/WebhookAutomationApprovalStatus'
         invoices_count:
           type: integer
           description: How many draft invoices wait for the decision.
+          example: 12
         incidents_count:
           type: integer
           description: How many rows of the run could not become a draft invoice. They are not part of what is approved.
+          example: 0
         totals:
           type: array
           items:
@@ -54125,7 +54147,8 @@ components:
           description: When the request expires.
         decided_by:
           type: string
-          description: Id of the user who decided. Only in `resolved`, and only when a person decided.
+          description: 'Id of the user who decided. Only in `resolved`, and only when a person decided: it is absent for `expired` and `stale`.'
+          example: usr_8f3a1c
         decided_at:
           type: string
           format: date-time
@@ -59039,9 +59062,31 @@ components:
           request_id: req_error_validation001
     create-drafts:
       summary: Create several draft invoices
-      description: 'Two drafts in one call: one for a registered customer, one with the recipient resolved by NIF'
+      description: 'Four drafts in one call: two with the recipient resolved by NIF, one for a registered customer and one with a line that has no main tax'
       value:
         invoices:
+          - type: STANDARD
+            external_ref: ORD-2025-0043
+            recipient:
+              legal_name: Comercial Martínez SL
+              nif: B87654321
+              email: compras@comercialmartinez.es
+              address:
+                street: Avenida de la Constitución
+                number: '45'
+                postal_code: '41001'
+                city: Sevilla
+                province: Sevilla
+                country: España
+            lines:
+              - description: Business strategic consulting
+                quantity: 8
+                unit: hours
+                unit_price: 125
+                main_tax:
+                  type: IVA
+                  percentage: 21
+                  regime_key: '01'
           - type: STANDARD
             external_ref: ORD-2025-0042
             recipient:
@@ -59056,22 +59101,31 @@ components:
                   percentage: 21
                   regime_key: '01'
           - type: STANDARD
-            external_ref: ORD-2025-0043
+            external_ref: ORD-2025-0044
             recipient:
-              legal_name: Comercial Martínez SL
-              nif: B87654321
+              customer_id: 4f244735-980b-8d9c-80e8-6331fa0b1958
+            lines:
+              - description: Hosting - March 2025
+                quantity: 1
+                unit: month
+                unit_price: 30
+          - type: STANDARD
+            external_ref: ORD-2025-0045
+            recipient:
+              legal_name: Distribuciones Ruiz SL
+              nif: B12345674
               address:
-                street: Avenida de la Constitución
-                number: '45'
-                postal_code: '41001'
-                city: Sevilla
-                province: Sevilla
+                street: Calle Mayor
+                number: '10'
+                postal_code: '28013'
+                city: Madrid
+                province: Madrid
                 country: España
             lines:
-              - description: Business strategic consulting
-                quantity: 8
+              - description: Training session
+                quantity: 4
                 unit: hours
-                unit_price: 125
+                unit_price: 90
                 main_tax:
                   type: IVA
                   percentage: 21

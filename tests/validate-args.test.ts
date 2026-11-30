@@ -158,3 +158,22 @@ describe('output validation', () => {
     expect(findOutputIssues(docsTools[0]!, { anything: true })).toEqual([]);
   });
 });
+
+describe('email addresses follow the contract pattern', () => {
+  const tool = byName.get('beel_create_customer')!;
+  const body = (email: string) => ({
+    company_id: '4f244735-980b-8d9c-80e8-6331fa0b1958',
+    body: { legal_name: 'Ejemplo SL', email },
+  });
+  const emailIssues = (email: string) =>
+    findArgumentIssues(tool, body(email)).filter((i) => i.startsWith('body.email'));
+
+  it('accepts accents and ñ, as the API does', () => {
+    expect(emailIssues('josé@peña.example.com')).toEqual([]);
+  });
+
+  it('rejects an address with a space or without a domain dot', () => {
+    expect(emailIssues('a b@example.com')).not.toEqual([]);
+    expect(emailIssues('a@example')).not.toEqual([]);
+  });
+});

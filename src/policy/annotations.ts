@@ -96,6 +96,8 @@ export const ADDITIVE_OPERATION_IDS = new Set([
 export const READ_ONLY_OPERATION_IDS = new Set([
   // Looks the NIF up in the AEAT register; creates nothing.
   'validateNif',
+  // Runs a fixed SELECT on the connected service; nothing is written anywhere.
+  'queryCompanyConnection',
 ]);
 
 /**
@@ -108,6 +110,8 @@ export const READ_ONLY_OPERATION_IDS = new Set([
 export const OPEN_WORLD_OPERATION_IDS = new Set([
   // AEAT: register lookups and VeriFactu records.
   'validateNif',
+  // The query runs on the customer's own data service.
+  'queryCompanyConnection',
   'createCompanyInvoice',
   'issueCompanyInvoice',
   'voidCompanyInvoice',
