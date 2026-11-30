@@ -308,7 +308,7 @@ export function buildManifest(doc: SpecNode): OperationSpec[] {
  * The manifest of the bundled contract, built once.
  *
  * Computed on first use rather than at import time: the Worker injects the spec
- * with `setSpecSource()` in a top-level statement, which runs only after every
+ * with `setSpec()` in a top-level statement, which runs only after every
  * import has been evaluated.
  */
 let cachedManifest: OperationSpec[] | null = null;

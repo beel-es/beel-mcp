@@ -41,6 +41,11 @@ export function setSpecSource(raw: string): void {
   cached = parse(raw) as SpecNode;
 }
 
+/** Inject the already-parsed spec (the Worker build ships it as JSON). */
+export function setSpec(spec: SpecNode): void {
+  cached = spec;
+}
+
 /** Parse and memoise the embedded OpenAPI document (injected source, else disk). */
 export function loadSpec(): SpecNode {
   if (cached) return cached;
