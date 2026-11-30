@@ -3,7 +3,12 @@ import { ContentType, HttpHeader, bearerAuthHeader } from '../shared/http.js';
 import { BEEL_HEADER, ENV_VAR, HTTP_DEFAULTS } from '../shared/defaults.js';
 import { ambientEnv, readEnvInt } from '../shared/env.js';
 import { isRecord, readString } from '../shared/guards.js';
-import { FetchTimeoutError, fetchWithTimeout } from '../shared/fetch.js';
+import {
+  FetchTimeoutError,
+  ResponseTooLargeError,
+  fetchWithTimeout,
+  readBoundedText,
+} from '../shared/fetch.js';
 import type { MultipartPart } from '../spec/manifest.js';
 
 /** A normalised API error carrying BeeL's error envelope fields. */
@@ -49,6 +54,8 @@ export interface ApiRequestOptions {
   multipart?: readonly MultipartPart[];
   /** When set, `body` is a string sent as-is with this Content-Type instead of JSON. */
   textContentType?: string;
+  /** Ceiling for the response body; a larger one is an error, never a truncation. */
+  maxResponseBytes?: number;
 }
 
 export interface ApiResult {
@@ -308,11 +315,23 @@ export async function apiRequest(
     response = await send();
   }
 
-  return readResult(response);
+  return readResult(response, opts.maxResponseBytes);
 }
 
-async function readResult(response: Response): Promise<ApiResult> {
-  const text = await response.text();
+async function readResult(response: Response, maxBytes?: number): Promise<ApiResult> {
+  let text: string;
+  try {
+    text =
+      maxBytes === undefined ? await response.text() : await readBoundedText(response, maxBytes);
+  } catch (err) {
+    if (!(err instanceof ResponseTooLargeError)) throw err;
+    throw new ApiError(
+      `The response exceeds ${Math.round(maxBytes! / 1024)} KB: narrow or aggregate the query ` +
+        '(fewer columns, a tighter filter, a LIMIT or a GROUP BY) and try again.',
+      response.status,
+      'response_too_large',
+    );
+  }
 
   if (!text) {
     if (response.ok) return { status: response.status, data: null };

@@ -64,6 +64,9 @@ export const DESTRUCTIVE_OPERATION_IDS = new Set([
   'createCompanyInvoiceDelivery',
   'createAccountInvitation',
   'createAccountClaimToken',
+  // Switch the NIF's fiscal system; in Live that changes how it reports to AEAT.
+  'activateCompanyComplianceSystem',
+  'deactivateCompanyComplianceSystem',
   // Delivers a request to an arbitrary URL.
   'testAccountWebhookSubscription',
   'retryAccountWebhookDelivery',
@@ -96,6 +99,8 @@ export const ADDITIVE_OPERATION_IDS = new Set([
 export const READ_ONLY_OPERATION_IDS = new Set([
   // Looks the NIF up in the AEAT register; creates nothing.
   'validateNif',
+  // Runs a fixed SELECT on the connected service; nothing is written anywhere.
+  'queryCompanyConnection',
 ]);
 
 /**
@@ -108,6 +113,8 @@ export const READ_ONLY_OPERATION_IDS = new Set([
 export const OPEN_WORLD_OPERATION_IDS = new Set([
   // AEAT: register lookups and VeriFactu records.
   'validateNif',
+  // The query runs on the customer's own data service.
+  'queryCompanyConnection',
   'createCompanyInvoice',
   'issueCompanyInvoice',
   'voidCompanyInvoice',

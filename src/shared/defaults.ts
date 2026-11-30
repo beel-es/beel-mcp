@@ -87,6 +87,8 @@ export const ENV_VAR = {
   disablePreflight: 'BEEL_DISABLE_PREFLIGHT',
   /** Set to '1' to expose the sheet tools of Automations; read only in policy/tool-policy.ts. */
   sheetTools: 'BEEL_SHEET_TOOLS',
+  /** Set to '1' to expose the connection query tool; read only in policy/tool-policy.ts. */
+  connectionQueryTools: 'BEEL_CONNECTION_QUERY_TOOLS',
   /** Error-reporting destination, in the Sentry DSN format. Absent: nothing is sent. */
   sentryDsn: 'SENTRY_DSN',
   /** Label the error reports are filed under. */
