@@ -51,8 +51,14 @@ export interface PolicyOptions {
 // Automations: production has no automations service yet, so those tools could only answer an error.
 export const DEFAULT_EXCLUDED_TAGS = new Set(['Webhooks', 'Automations']);
 
-/** Reserved: JSON operations that are technically callable but not agent-appropriate. */
-export const DEFAULT_EXCLUDED_OPERATION_IDS = new Set<string>();
+/**
+ * JSON operations that are callable but not agent-appropriate by default. The
+ * connection query runs a query the agent writes against the customer's data
+ * store, so a prompt injection could use it to read and exfiltrate that data.
+ * Off unless `ENV_VAR.connectionQueryTools` is '1'.
+ */
+export const CONNECTION_QUERY_OPERATION_IDS = new Set(['queryCompanyConnection']);
+export const DEFAULT_EXCLUDED_OPERATION_IDS = new Set(CONNECTION_QUERY_OPERATION_IDS);
 
 /**
  * Multipart operations whose file parts are CSV, so the agent can send their
@@ -81,6 +87,11 @@ export const SHEET_OPERATION_IDS = new Set([
 /** The only place that reads `ENV_VAR.sheetTools`. */
 export function sheetToolsEnabled(env: EnvRecord = ambientEnv()): boolean {
   return readEnv(env, ENV_VAR.sheetTools) === '1';
+}
+
+/** The only place that reads `ENV_VAR.connectionQueryTools`. */
+export function connectionQueryToolsEnabled(env: EnvRecord = ambientEnv()): boolean {
+  return readEnv(env, ENV_VAR.connectionQueryTools) === '1';
 }
 
 export interface PolicyResult {
@@ -112,7 +123,11 @@ export function applyToolPolicy(
     excludedTags: options.excludedTags ?? DEFAULT_EXCLUDED_TAGS,
     excludedOperationIds: options.excludedOperationIds ?? DEFAULT_EXCLUDED_OPERATION_IDS,
     includedOperationIds:
-      options.includedOperationIds ?? (sheetToolsEnabled() ? SHEET_OPERATION_IDS : new Set()),
+      options.includedOperationIds ??
+      new Set([
+        ...(sheetToolsEnabled() ? SHEET_OPERATION_IDS : []),
+        ...(connectionQueryToolsEnabled() ? CONNECTION_QUERY_OPERATION_IDS : []),
+      ]),
   };
 
   const tools: OperationSpec[] = [];

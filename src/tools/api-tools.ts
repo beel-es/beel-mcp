@@ -12,6 +12,9 @@ import { APP_BINDINGS } from '../mcpapp/binding.js';
 import { assertNoViolations } from '../guardrails/validate.js';
 import { ArgumentError } from './validate-args.js';
 
+/** Operations whose response is capped: an over-large answer is an error, never cut rows. */
+const BOUNDED_RESPONSE_BYTES: Record<string, number> = { queryCompanyConnection: 256 * 1024 };
+
 /** A registered API tool: its MCP definition plus the operation it invokes. */
 export interface ApiTool {
   tool: Tool;
@@ -155,6 +158,7 @@ export async function executeApiTool(
     declaredHeaders: op.headerParams.map((p) => p.name),
     multipart: op.requestBody?.parts,
     textContentType: textAlternative && args.csv !== undefined ? textAlternative : undefined,
+    maxResponseBytes: BOUNDED_RESPONSE_BYTES[op.operationId],
   });
   return result.data;
 }

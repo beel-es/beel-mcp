@@ -64,6 +64,9 @@ export const DESTRUCTIVE_OPERATION_IDS = new Set([
   'createCompanyInvoiceDelivery',
   'createAccountInvitation',
   'createAccountClaimToken',
+  // Switch the NIF's fiscal system; in Live that changes how it reports to AEAT.
+  'activateCompanyComplianceSystem',
+  'deactivateCompanyComplianceSystem',
   // Delivers a request to an arbitrary URL.
   'testAccountWebhookSubscription',
   'retryAccountWebhookDelivery',

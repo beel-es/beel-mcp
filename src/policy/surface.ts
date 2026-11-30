@@ -53,6 +53,10 @@ export const CHATGPT_EXCLUDED_OPERATION_IDS = new Set([
   'createCompanyCustomersBulk',
   'createCompanyInvoiceBatch',
   'createCompanyInvoicesBulk',
+  // Takes the service credential (a service account key) as input.
+  'createCompanyConnection',
+  // Runs agent-written queries on the customer's data store.
+  'queryCompanyConnection',
   // Creating or editing a customer already checks its NIF against the AEAT
   // census; a tool whose only input is the NIF adds nothing here.
   'validateNif',
