@@ -22,7 +22,7 @@
     "dev": "node scripts/build-mcpapp.mjs && tsx --import ./scripts/text-loader.mjs src/index.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.cf.json --noEmit",
+    "typecheck": "node scripts/build-mcpapp.mjs && tsc --noEmit && tsc -p tsconfig.cf.json --noEmit",
     "lint": "eslint .",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
