@@ -36,12 +36,12 @@ export const WORKER_TTL = {
   /**
    * How long a pending authorization stays redeemable in KV.
    *
-   * It has to cover a full interactive login — password, second factor, a
-   * password manager — between `/authorize` and `/callback`, so it is measured
-   * in minutes rather than seconds. It is not a security boundary: the state is
-   * single-use and the code is bound to a PKCE verifier.
+   * It has to cover everything a person may do between `/authorize` and
+   * `/callback`: signing up, confirming their email (possibly on another
+   * device) or resetting a forgotten password. It is not a security boundary:
+   * the state is single-use and the code is bound to a PKCE verifier.
    */
-  pendingAuthSeconds: 30 * 60,
+  pendingAuthSeconds: 24 * 60 * 60,
   /**
    * Margin that makes this server's access token expire before BeeL's.
    *
