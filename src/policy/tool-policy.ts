@@ -105,6 +105,13 @@ export const AUTOMATION_READ_OPERATION_IDS = new Set([
   'getInstallation',
 ]);
 
+/**
+ * Starting a flow run. Off unless `ENV_VAR.automationRunTool` is '1', and only in
+ * mode `test`: `TEST_ONLY_OPERATION_IDS` in tools/api-tools.ts refuses any other
+ * mode before the request leaves, so an agent never issues real invoices with it.
+ */
+export const AUTOMATION_RUN_OPERATION_IDS = new Set(['runFlow']);
+
 /** The only place that reads `ENV_VAR.sheetTools`. */
 export function sheetToolsEnabled(env: EnvRecord = ambientEnv()): boolean {
   return readEnv(env, ENV_VAR.sheetTools) === '1';
@@ -113,6 +120,11 @@ export function sheetToolsEnabled(env: EnvRecord = ambientEnv()): boolean {
 /** The only place that reads `ENV_VAR.automationReadTools`. */
 export function automationReadToolsEnabled(env: EnvRecord = ambientEnv()): boolean {
   return readEnv(env, ENV_VAR.automationReadTools) === '1';
+}
+
+/** The only place that reads `ENV_VAR.automationRunTool`. */
+export function automationRunToolEnabled(env: EnvRecord = ambientEnv()): boolean {
+  return readEnv(env, ENV_VAR.automationRunTool) === '1';
 }
 
 /** The only place that reads `ENV_VAR.connectionQueryTools`. */
@@ -153,6 +165,7 @@ export function applyToolPolicy(
       new Set([
         ...(sheetToolsEnabled() ? SHEET_OPERATION_IDS : []),
         ...(automationReadToolsEnabled() ? AUTOMATION_READ_OPERATION_IDS : []),
+        ...(automationRunToolEnabled() ? AUTOMATION_RUN_OPERATION_IDS : []),
         ...(connectionQueryToolsEnabled() ? CONNECTION_QUERY_OPERATION_IDS : []),
       ]),
   };
