@@ -84,9 +84,35 @@ export const SHEET_OPERATION_IDS = new Set([
   'listSheetLoads',
 ]);
 
+/**
+ * The reads of `Automations`: the flows of the account, their runs with the
+ * steps, errors and invoices of each, the approvals and the installation. Off
+ * unless `ENV_VAR.automationReadTools` is '1'. The `/full` input and output of a
+ * step stay out: up to 9 MB in one result, where the preview already says what
+ * it cut.
+ */
+export const AUTOMATION_READ_OPERATION_IDS = new Set([
+  'listNodes',
+  'listFlows',
+  'getFlow',
+  'listFlowRuns',
+  'getFlowRun',
+  'listFlowRunInvoices',
+  'getFlowRunStepInput',
+  'getFlowRunStepOutput',
+  'listApprovals',
+  'getApproval',
+  'getInstallation',
+]);
+
 /** The only place that reads `ENV_VAR.sheetTools`. */
 export function sheetToolsEnabled(env: EnvRecord = ambientEnv()): boolean {
   return readEnv(env, ENV_VAR.sheetTools) === '1';
+}
+
+/** The only place that reads `ENV_VAR.automationReadTools`. */
+export function automationReadToolsEnabled(env: EnvRecord = ambientEnv()): boolean {
+  return readEnv(env, ENV_VAR.automationReadTools) === '1';
 }
 
 /** The only place that reads `ENV_VAR.connectionQueryTools`. */
@@ -126,6 +152,7 @@ export function applyToolPolicy(
       options.includedOperationIds ??
       new Set([
         ...(sheetToolsEnabled() ? SHEET_OPERATION_IDS : []),
+        ...(automationReadToolsEnabled() ? AUTOMATION_READ_OPERATION_IDS : []),
         ...(connectionQueryToolsEnabled() ? CONNECTION_QUERY_OPERATION_IDS : []),
       ]),
   };
