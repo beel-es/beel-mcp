@@ -31,5 +31,6 @@
     "BEEL_DOCS_URL": "https://docs.beel.es",
     "BEEL_SHEET_TOOLS": "1",
     "BEEL_AUTOMATION_READ_TOOLS": "1",
+    "BEEL_AUTOMATION_RUN_TOOL": "1",
   },
 }
