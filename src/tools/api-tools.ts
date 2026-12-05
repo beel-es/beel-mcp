@@ -12,6 +12,26 @@ import { APP_BINDINGS } from '../mcpapp/binding.js';
 import { assertNoViolations } from '../guardrails/validate.js';
 import { ArgumentError } from './validate-args.js';
 
+/** Operations whose response is capped: an over-large answer is an error, never cut rows. */
+/**
+ * Operations this server only sends with `body.mode: "test"`. Not a guardrail of
+ * guardrails/validate.ts: the API accepts the other modes, and this refusal must
+ * hold even with the pre-flight switched off.
+ */
+const TEST_ONLY_OPERATION_IDS = new Set(['runFlow']);
+
+function assertTestMode(op: OperationSpec, body: unknown): void {
+  if (!TEST_ONLY_OPERATION_IDS.has(op.operationId)) return;
+  const mode = (body as { mode?: unknown } | undefined)?.mode;
+  if (mode !== 'test') {
+    throw new ArgumentError(op.operationId, [
+      `\`body.mode\` must be "test" (got ${JSON.stringify(mode)}): this server only starts runs in Test. Shadow and live runs are started from the BeeL app`,
+    ]);
+  }
+}
+
+const BOUNDED_RESPONSE_BYTES: Record<string, number> = { queryCompanyConnection: 256 * 1024 };
+
 /** A registered API tool: its MCP definition plus the operation it invokes. */
 export interface ApiTool {
   tool: Tool;
@@ -145,6 +165,7 @@ export async function executeApiTool(
   // request so a rejected payload never burns an idempotency key. See
   // guardrails/validate.ts for why this can only ever be a subset of the API's
   // own rejections.
+  assertTestMode(op, body);
   assertNoViolations(op.operationId, body);
   const result = await apiRequest(config, {
     method: op.method,
@@ -155,6 +176,7 @@ export async function executeApiTool(
     declaredHeaders: op.headerParams.map((p) => p.name),
     multipart: op.requestBody?.parts,
     textContentType: textAlternative && args.csv !== undefined ? textAlternative : undefined,
+    maxResponseBytes: BOUNDED_RESPONSE_BYTES[op.operationId],
   });
   return result.data;
 }

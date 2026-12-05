@@ -51,8 +51,8 @@ const FALLBACK_ALLOWLIST: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * The sheet tools' scopes, also accepted by the fallback. They only reach it when
- * the sheet switch puts those tools in `requiredScopes`.
+ * The automations scopes, also accepted by the fallback. They only reach it when
+ * the sheet or automation read switch puts those tools in `requiredScopes`.
  */
 export const SHEET_FALLBACK_SCOPES: ReadonlySet<string> = new Set([
   'automations:read',

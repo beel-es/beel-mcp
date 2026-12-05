@@ -27,7 +27,8 @@ import type { ApiTool } from '../tools/api-tools.js';
  *  - identity documents other than the NIF (passports, foreign IDs), company
  *    set-up and activation (done in the BeeL app) and bulk operations that
  *    hide several operations behind one tool;
- *  - automations, the sheet tools included: bulk data loads, not invoicing.
+ *  - automations, the sheet, read and run tools included: bulk data loads and
+ *    flow runs, not invoicing.
  */
 export type ToolSurface = 'full' | 'chatgpt';
 
@@ -52,6 +53,11 @@ export const CHATGPT_EXCLUDED_OPERATION_IDS = new Set([
   'deleteCompanyById',
   'createCompanyCustomersBulk',
   'createCompanyInvoiceBatch',
+  'createCompanyInvoicesBulk',
+  // Takes the service credential (a service account key) as input.
+  'createCompanyConnection',
+  // Runs agent-written queries on the customer's data store.
+  'queryCompanyConnection',
   // Creating or editing a customer already checks its NIF against the AEAT
   // census; a tool whose only input is the NIF adds nothing here.
   'validateNif',

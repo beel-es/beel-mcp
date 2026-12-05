@@ -174,6 +174,7 @@ describe('chatgpt surface', () => {
       'beel_activate_company',
       'beel_delete_company',
       'beel_create_invoice_batch',
+      'beel_create_invoices_bulk',
       'beel_create_customers_bulk',
       'beel_validate_nif',
     ]) {

@@ -112,7 +112,7 @@ than a redirect; both point at the same npm package and the same hosted server.
 
 ## What it provides
 
-- **168 API tools** derived from `openapi/public-api.yaml` — invoices, customers,
+- **169 API tools** derived from `openapi/public-api.yaml` — invoices, customers,
   products, recurring invoices, series and tax configuration, NIF validation, companies.
 - **7 synthetic tools** the API has no single endpoint for: `beel_docs_search`,
   `beel_docs_get`, `beel_docs_list` over the documentation (the docs site's search
@@ -247,6 +247,9 @@ of silently switching a fiscal check off.
 | `BEEL_REQUEST_TIMEOUT_MS` | Hard ceiling on a single API call. Default `30000`. |
 | `BEEL_DISABLE_PREFLIGHT` | Set to `1` to skip the enforced guardrails. |
 | `BEEL_SHEET_TOOLS` | Set to `1` to expose the sheet tools of automations (list, define, read and load sheets) and request the `automations:*` scopes. Off by default. |
+| `BEEL_AUTOMATION_READ_TOOLS` | Set to `1` to expose the read tools of automations: flows, runs with their steps, errors and invoices, approvals and the installation. Requests `automations:read`. Off by default. |
+| `BEEL_AUTOMATION_RUN_TOOL` | Set to `1` to expose the tool that starts a flow run in mode `test` only; any other mode is refused before the request is sent. Requests `automations:write`. Off by default. |
+| `BEEL_CONNECTION_QUERY_TOOLS` | Set to `1` to expose the connection query tool, which runs a query on a connected data service. Off by default: the agent writes the query and the rows come back as data, so it is a prompt-injection exfiltration path. Never offered on the ChatGPT surface. |
 
 Every default lives in `src/shared/defaults.ts`; nothing is hardcoded twice. Remote
 deployment variables are documented in [DEPLOY.md](./DEPLOY.md).

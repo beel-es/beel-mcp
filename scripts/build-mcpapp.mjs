@@ -12,6 +12,7 @@ import { build } from 'esbuild';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parse } from 'yaml';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -118,3 +119,8 @@ async function buildApp(entry, out, shell) {
 
 await buildApp('src/mcpapp/app.ts', 'dist/mcpapp/invoice-pdf.html', htmlShell);
 await buildApp('src/mcpapp/beel-app/main.ts', 'dist/mcpapp/beel-app.html', beelAppShell);
+
+// The Worker imports the spec as JSON: parsing the YAML at startup took ~500 ms of
+// CPU and pushed the Worker past the startup limit (error 10021).
+const spec = parse(await readFile(resolve(root, 'openapi/public-api.yaml'), 'utf8'));
+await writeFile(resolve(root, 'dist/openapi.json'), JSON.stringify(spec), 'utf8');

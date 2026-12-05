@@ -1,10 +1,10 @@
 import OAuthProvider from '@cloudflare/workers-oauth-provider';
 import * as Sentry from '@sentry/cloudflare';
 import { McpAgent } from 'agents/mcp';
-import specYaml from '../../openapi/public-api.yaml';
+import spec from '../../dist/openapi.json';
 import invoicePdfHtml from '../../dist/mcpapp/invoice-pdf.html';
 import beelAppHtml from '../../dist/mcpapp/beel-app.html';
-import { setSpecSource } from '../spec/load.js';
+import { setSpec } from '../spec/load.js';
 import { setAppHtml } from '../mcpapp/resource.js';
 import { BEEL_APP_URI, INVOICE_PDF_APP_URI } from '../mcpapp/contract.js';
 import type { Env } from './env.js';
@@ -37,7 +37,7 @@ import { upstreamConfig, workerAccessTokenTTL } from './upstream.js';
 
 // The Worker bundle has no filesystem: the spec and the MCP-App HTML are
 // embedded as text modules at build time (see `rules` in wrangler.jsonc).
-setSpecSource(specYaml);
+setSpec(spec);
 setAppHtml(INVOICE_PDF_APP_URI, invoicePdfHtml);
 setAppHtml(BEEL_APP_URI, beelAppHtml);
 

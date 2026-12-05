@@ -24,6 +24,7 @@ offer was rejected or withdrawn) or `EXPIRED` (its `valid_until` has passed).
 
 | Operation | Tool |
 |---|---|
+| Create drafts, up to 100 in one call | `beel_create_invoices_bulk` (nothing is issued; issue them after) |
 | Edit | `beel_patch_invoice` |
 | Delete | `beel_delete_invoice` |
 | Issue | `beel_issue_invoice`, or create with `options.issue_directly` |

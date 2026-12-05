@@ -125,3 +125,14 @@ describe('idempotentHint', () => {
     expect(annotationsFor(stub({})).idempotentHint).toBe(false);
   });
 });
+
+describe('connection query', () => {
+  it('is a read: no confirmation, repeatable, and it reaches the connected service', () => {
+    expect(annotationsFor(byId('queryCompanyConnection'))).toMatchObject({
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    });
+  });
+});
