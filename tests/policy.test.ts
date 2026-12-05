@@ -5,6 +5,7 @@ import { applyToolPolicy } from '../src/policy/tool-policy.js';
 import { requiredScopes } from '../src/policy/scopes.js';
 import { DEFAULT_EXCLUDED_TAGS, TEXT_UPLOAD_OPERATION_IDS } from '../src/policy/tool-policy.js';
 import { tags as specTags } from '../src/spec/tags.js';
+import { API_KEY_SECURITY_SCHEME } from '../src/shared/defaults.js';
 
 const manifest = buildManifest(loadSpec());
 const { tools, excluded } = applyToolPolicy(manifest);
@@ -93,5 +94,32 @@ describe('tool policy', () => {
       includedOperationIds: new Set(['exportInvoicesExcel']),
     });
     expect(forced.tools.some((t) => t.operationId === 'exportInvoicesExcel')).toBe(true);
+  });
+});
+
+describe('operations the contract hides', () => {
+  it('never become tools, even when they answer through an API key', () => {
+    // `x-scalar-ignore` hides an operation from the public reference: it is not
+    // served yet, or not to everyone. A tool for it could only answer an error.
+    const op = (operationId: string, hidden: boolean) => ({
+      operationId,
+      tags: ['Companies'],
+      security: [{ [API_KEY_SECURITY_SCHEME]: [] }],
+      responses: { '200': { description: 'ok' } },
+      ...(hidden ? { 'x-scalar-ignore': true } : {}),
+    });
+    const doc = {
+      openapi: '3.1.0',
+      info: { title: 't', version: '1' },
+      paths: {
+        '/v1/shown': { get: op('getShown', false) },
+        '/v1/hidden': { get: op('getHidden', true) },
+      },
+    };
+    const result = applyToolPolicy(buildManifest(doc));
+    expect(result.tools.map((t) => t.operationId)).toEqual(['getShown']);
+    expect(result.excluded.map((e) => [e.op.operationId, e.reason])).toEqual([
+      ['getHidden', 'hidden'],
+    ]);
   });
 });

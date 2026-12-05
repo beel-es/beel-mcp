@@ -18,6 +18,8 @@ import type { OperationSpec } from '../spec/manifest.js';
  *  - session-only operations — those whose `security` does not offer
  *    `ApiKeyAuth`. This server authenticates with an API key and nothing else,
  *    so such a tool could only ever answer 401.
+ *  - hidden operations — those marked `x-scalar-ignore`, left out of the public
+ *    reference because they are not served yet. No override brings them back.
  *
  * Everything else is included. The rules are data-driven and testable; explicit
  * per-operation overrides exist as an escape hatch but should stay near-empty.
@@ -36,6 +38,7 @@ export type ExclusionReason =
   | 'multipart-upload'
   | 'session-only'
   | 'deprecated'
+  | 'hidden'
   | 'explicitly-excluded'
   | `excluded-tag:${string}`;
 
@@ -138,6 +141,7 @@ export interface PolicyResult {
 }
 
 function classify(op: OperationSpec, opts: Required<PolicyOptions>): ExclusionReason | null {
+  if (op.hidden) return 'hidden';
   if (opts.includedOperationIds.has(op.operationId)) return null;
   if (opts.excludedOperationIds.has(op.operationId)) return 'explicitly-excluded';
   const excludedTag = op.tags.find((tag) => opts.excludedTags.has(tag));
