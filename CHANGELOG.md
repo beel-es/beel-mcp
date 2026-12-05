@@ -3,6 +3,29 @@
 Las entradas las genera [release-please](https://github.com/googleapis/release-please)
 a partir de los Conventional Commits fusionados en `master`.
 
+## [0.13.0](https://github.com/beel-es/beel-mcp/compare/v0.12.0...v0.13.0) (2026-12-05)
+
+
+### Novedades
+
+* **deploy:** expose the sheet tools on mcp.beel.es ([aa607a5](https://github.com/beel-es/beel-mcp/commit/aa607a519ec095b6ecd3301086dcd6bee31cacc7))
+* **deploy:** expose the sheet tools on mcp.beel.es ([1a045b4](https://github.com/beel-es/beel-mcp/commit/1a045b43fae4d8f911e1d5eccc37e17506d712a4))
+* **policy:** expose the automation read tools behind a switch ([e6f1d0f](https://github.com/beel-es/beel-mcp/commit/e6f1d0fc412b28c38e14db2e6b538069f1f0db86))
+* **policy:** expose the automation read tools behind a switch ([999ce3a](https://github.com/beel-es/beel-mcp/commit/999ce3a4b40c1360b47d1425d6c35f7907ca86fd))
+* **policy:** start a flow run in Test behind a switch ([cb81515](https://github.com/beel-es/beel-mcp/commit/cb81515a18efd407ada98c7b8805833104e7bc4d))
+* **policy:** start a flow run in Test behind a switch ([71d29d1](https://github.com/beel-es/beel-mcp/commit/71d29d1574546b1c98e5a9659c29ab303d4b9db2))
+
+
+### Correcciones
+
+* **cf:** keep a pending authorization for 24 hours ([2ad9596](https://github.com/beel-es/beel-mcp/commit/2ad95961a8eed6366ec3f111b4e7040b090c5e79))
+* **cf:** keep a pending authorization for 24 hours ([4a333da](https://github.com/beel-es/beel-mcp/commit/4a333da3ea6d195ae1282df7a9713b883fe3ffe4))
+* **cf:** ship the spec as JSON so the Worker starts within its CPU limit ([5d1bf7d](https://github.com/beel-es/beel-mcp/commit/5d1bf7d5f167ac5fdb9c148bd7adb8b0510aa3e0))
+* **cf:** ship the spec as JSON so the Worker starts within its CPU limit ([366f714](https://github.com/beel-es/beel-mcp/commit/366f7141c9da512d70e251cb15357ae61e09fe5e))
+* **ci:** typecheck generates the bundled assets it imports ([2c0726c](https://github.com/beel-es/beel-mcp/commit/2c0726c5df7f589bdf28034f7047776e300cb62a))
+* **ci:** typecheck generates the bundled assets it imports ([1910af7](https://github.com/beel-es/beel-mcp/commit/1910af78a7e722eb0fa150fd6f1dda572aa0153d))
+* **policy:** never expose operations the contract hides ([#187](https://github.com/beel-es/beel-mcp/issues/187)) ([1f97a20](https://github.com/beel-es/beel-mcp/commit/1f97a209eebf9bce8371a78818a0b388e0d7ed97))
+
 ## [0.12.0](https://github.com/beel-es/beel-mcp/compare/v0.11.0...v0.12.0) (2026-11-30)
 
 
