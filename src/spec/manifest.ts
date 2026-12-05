@@ -69,6 +69,8 @@ export interface OperationSpec {
   binaryResponse: boolean;
   /** Marked `deprecated: true` in the spec (legacy pre-company surface). */
   deprecated: boolean;
+  /** Marked `x-scalar-ignore: true`: left out of the public reference. */
+  hidden: boolean;
   /** OAuth2 scopes this operation requires (from its `x-required-scopes`). */
   scopes: string[];
   /** Names of the security schemes that authenticate this operation. */
@@ -283,6 +285,7 @@ export function buildManifest(doc: SpecNode): OperationSpec[] {
         successContentTypes,
         binaryResponse,
         deprecated: operation.deprecated === true,
+        hidden: operation['x-scalar-ignore'] === true,
         scopes: buildScopes(operation),
         securitySchemes: buildSecuritySchemes(doc, operation),
         irreversible: readIrreversible(operation),

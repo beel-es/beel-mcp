@@ -28,6 +28,7 @@ const stub = (over: Partial<OperationSpec>): OperationSpec => ({
   successContentTypes: ['application/json'],
   binaryResponse: false,
   deprecated: false,
+  hidden: false,
   scopes: [],
   securitySchemes: ['ApiKeyAuth'],
   irreversible: undefined,
